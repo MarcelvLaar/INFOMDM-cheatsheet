@@ -1,5 +1,6 @@
-## Template for a very compact LaTeX Cheatsheet
+## Compact LaTeX cheatsheet for INFOMDM
+My cheatsheet for the final exam of this course, should contain all necessary knowledge and some examples.
 
-![page 1](https://i.stack.imgur.com/jEcrv.png)
+![page 1](V5-page-1.png)
 
-![page 2](https://i.stack.imgur.com/jq4dI.png)
+![page 2](V5-page-2.png)
