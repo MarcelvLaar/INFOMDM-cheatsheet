@@ -1,6 +1,6 @@
 \documentclass[10pt,landscape,a4paper]{article}
 \usepackage[utf8]{inputenc}
-\usepackage[ngerman]{babel}
+% \usepackage[ngerman]{babel}
 \usepackage[T1]{fontenc}
 %\usepackage[LY1,T1]{fontenc}
 %\usepackage{frutigernext}
@@ -11,27 +11,535 @@
 \usepackage[t1]{sourcesanspro}
 \usepackage{multicol}
 \usepackage{wrapfig}
-\usepackage[top=0mm,bottom=1mm,left=0mm,right=1mm]{geometry}
+\usepackage[top=3mm,bottom=3mm,left=3mm,right=3mm]{geometry}
 \usepackage[framemethod=tikz]{mdframed}
 \usepackage{microtype}
 \usepackage{pdfpages}
+\usepackage{algpseudocodex}
+\usepackage{quiver}
 
 \let\bar\overline
 
-\include{inhalt/def}
-
 \begin{document}
-%\footnotesize
+% \include{inhalt/def}
+\include{inhalt/def.tex}
+\footnotesize
 \small
 \begin{multicols*}{5}
-\input{inhalt/aussagen}
-\input{inhalt/mengen}
-\input{inhalt/relationen}
-\input{inhalt/abbildungen}
-%\input{inhalt/beweise} 
-\input{inhalt/graphen}
-%\input{inhalt/graphalgo}
-%\input{inhalt/bool}
-%\input{inhalt/formeln}
+\header
+\section{Deductive reasoning}
+\subsection{incomplete data}
+\begin{itemize}
+  \item Data editing: You may come across data that is impossible, and want to edit or delete those entries.
+  \item Incomplete data: The problem is that you may no longer be left with a representative sample if you delete data
+  \item You can also perform \textit{imputation}, where you fill in a value. Keep in mind- this cannot just be any value!
+\end{itemize}
+\subsection{Quality functions}
+% \subsection{Overfitting on training data}
+% \begin{equation}
+% \tag{Data}
+% \text{Data } = \text{ Structure } + \text{ Noise}
+% \end{equation}
+\section{Regression models}
+\subsection{Simple Linear Regression}
+\begin{equation}
+\tag{Regression score}
+\text{score} = \sum\limits_{i=1}^n (y_i - \hat{y}_i)^2 + 2 \times \text{(\# parameters)}
+\end{equation}
+\begin{equation}
+y = \beta_0 + \beta_1 x + \epsilon
+\end{equation}
+\begin{equation}
+\tag{Prediction}
+\hat{y} = \hat{\beta}_0 + \hat{\beta}_1 x
+\end{equation}
+
+\begin{equation}
+\tag{Residual Sum of Squares}
+RSS = \sum_{i=1}^n (y_i - \hat{y}_i)^2
+\end{equation}
+
+\section{Logarithm basics}
+\begin{itemize}
+  \item $\log(ab) = \log(a) + \log(b)$ (Product rule)
+  \item $\log(\frac{a}{b}) = \log(a) - \log(b)$ (Quotient rule)
+  \item $\log(a^n) = n \cdot \log(a)$ (Power rule)
+  \item $\log_b(a) = \frac{\log(a)}{\log(b)}$ (Change of base)
+  \item $\log(1) = 0$ and $\log(e) = 1$ (for natural log)
+  \item $e^{\log(x)} = x$ and $\log(e^x) = x$ (Inverse properties)
+\end{itemize}
+\section{Classification trees}
+  
+Algorithm to build a classification tree:
+\begin{enumerate}
+  \item Divide the predictor space (the set of possible values for $(X_1,X_2,...,X_p)$ into $\mathcal{J}$ distinct and non-overlapping regions, $(R_1,R_2,...,R_J)$).
+  \item For every observation that falls into the region $R_j$, we make the same prediction, which is simply the mean of the response value for the training observations in $R_j$.
+\end{enumerate}
+To expand on step one, we which to find the boxes ($R_1, ..., R_j$) that minimize RSS:
+\begin{equation}
+  \tag{RSS}
+  \text{RSS} = \sum\limits_{j=1}^J \sum\limits_{i \in R_j} (y_i - \hat{y}_{R_j})^2
+\end{equation}
+\subsection{Tree pruning}
+A good strategy to prevent overfitting is growing a very large tree $T_0$, and pruning it back with cost-complexity pruning (also known as weakest link pruning)
+We consider a sequence of trees index by the non-negative hyperparameter $\alpha$. Foreach value of $\alpha$ there corresponds a subtree $T \subset T_0$ such that:
+\begin{equation}
+  \tag{Subtree cost}
+  \sum\limits_{m=1}^{|T|} \sum\limits_{m_i \in R_m} (y_i - \hat{y}_{R_m})^2 + \alpha|T|
+\end{equation}
+Is as small as possible. We want nodes that are pure, where impurity is a function of relative frequencies of classes in that node:
+\begin{equation}
+  \tag{Node Impurity}
+  i(t) =  \theta(p_1, p_2, ..., p_J)
+\end{equation}
+\subsection{Cost-complexity pruning}
+\begin{equation}
+  \tag{Total cost of tree, sum of leafs}
+  C_{\alpha} (T) = \sum_{t \in \tilde{T}} (R(t) + \alpha)
+\end{equation}
+\begin{equation}
+  \tag{R(t)}
+  R(t) = \frac{\text{\# classification errors in node}}{\text{\# observations in total set}}
+\end{equation}
+\subsection{Critical $\alpha$ value}
+\begin{equation}
+  \tag{Critical $\alpha$ value}
+  g_k(t) = \frac{R(t) - R(T_{k,t})}{\text{\# leaves} - 1}
+\end{equation}
+Make a table with each $g_k$ starting from 1, and all non-leaf nodes. Calculate $\alpha$ values for each node, grab the lowest one as a critical $\alpha$ value and prune in those, and continue \textbf{with pruned tree} to calculate further.
+\subsection{Quality of a split}
+We define the quality of a split as the reduction of impurity that it achieves;
+\begin{equation}
+  \tag{Quality of split}
+  \delta i(s,t) = i(t) - {\pi(\lambda)i(\lambda) + \pi(r) i(r)}
+\end{equation}
+ where $\lambda$ is the left child of t, r is the right child of t, $\pi(\lambda)$ is the \textbf{proportion} of cases send to the left, and $\pi(r)$ is the \textbf{proportion} of cases sent to the right.
+
+\textbf{Resubstitution error} measures the fraction of cases that are classified incorrectly if we assign every case to the majority class
+\begin{equation}
+\tag{Resubstitution Error}
+i(t) = 1 - max_j p(j | t)
+\end{equation}
+\begin{equation}
+  \tag{Gini-index two-class}
+  i(t) = p(0|t) \times p(1 | t) = p(0|t) \times (1 - p(0 | t)) 
+\end{equation}
+E.g. $40|30 \rightarrow ((30/70) \times 1-(30/70))$
+\begin{equation}
+  \tag{Entropy two-class}
+  i(t) = -p(0 | t) \times log(p(0|t)) - p(1 | t) \times log(p(1 | t)) 
+\end{equation}
+
+\subsection{Bagging}
+Classification trees are high variance classifiers, but variance can be reduced by boostrapping / averaging.
+Bagging is short for \textbf{Bootstrap Averaging}
+Training:
+\begin{enumerate}
+  \item Draw a sample with replacement from training set. The sample should be of same size as the training set
+  \item Grow a tree on this bootstrap sample (no pruning necessary)
+  \item Repeat these steps $M$ times to create $M$ different trees.
+\end{enumerate}
+Prediction:
+\begin{enumerate}
+  \item Predict on a test sample using each of the $M$ trees in turn
+  \item Take the majority vote of the $M$ predictions as the final prediction.
+\end{enumerate}
+\subsection{Random forests}
+\textit{"If you have to make a split on the tree, just draw a random sample from the features, and you can only consider a split on those n features"}
+\subsection{Boosting}
+\textbf{Boosting}: Bagging, except now we grow trees sequentially. Where each tree is grown using the information from the previously grown trees. In essence, each new tree tries to fix the errors of its predecessor.
+Tuning parameters:
+\begin{itemize}
+\item $B$ : number of trees (use cross-validation to select this)
+\item  $\lambda$: shrinkage parameter, rate at which boosting learns. Typical values are 0.01 or 0.001.
+\item  $d$: number of splits in each tree, complexity of boosted ensemble.
+\end{itemize}
+\subsection{max splits of categorical variable}
+\begin{equation}
+  2^{L-1}-1 \tag{max splits}
+\end{equation}
+With $L$ distinct values of the variable
+
+\section{Frequent sequence mining}
+\textbf{Bigrams}: Combinations of two words next to eachother.\\
+\textbf{Frequent item sets} have a frequency in our algorithm above a given threshold.
+\textbf{Closed itemsets}: An itemset is closed if none of its immediate supersets have the same support count, meaning it represents a maximal set of items that always appear together in exactly the same transactions.
+
+\textbf{Link-based classification}: Iterative classification algorithm:
+\begin{enumerate}
+  \item Using only the object attributes, assign an initial class to each object in the test set
+  \item Iteratively apply the full model to classify each object until the stopping criterion is satisified:
+  \begin{itemize}
+    \item Compute the link statistics, based on the current assignments to linked objects
+    \item Compute the posterior probability for the class variable
+    \item The class label with larger posterior probability is chosen as new label
+  \end{itemize}
+\end{enumerate}
+
+  
+\textbf{GSP Algorithm}:
+\begin{algorithmic}
+\State $F_1$ = the set of frequent 1-sequence
+\State $k = 2$
+\While{$F_{k-1} \neq \emptyset$}
+  \State Generate candidate sets $C_k$ (set of candidate k-sequences)
+  \For{all input sequences $s$ in the database $D$}
+    \State Increment count of all $a \in C_k$ if $s$ supports $a$
+  \EndFor
+  \State $F_k = \{a \in C_k \footnote{ such that its frequency exceeds the threshold}\}$
+  \State $k = k + 1$
+\EndWhile
+\State \textbf{Result} = Set of all frequent sequences is the union of all $F_k$'s
+\end{algorithmic}
+\textbf{Sample of use:} \\
+\begin{tabular}{|c|c|}
+\hline
+\textbf{SID} & \textbf{Sequence} \\
+\hline
+1 & MOON \\
+\hline
+2 & MONO \\
+\hline
+3 & MORON \\
+\hline
+\end{tabular}
+\\
+\textbf{Level 1:}\\
+\begin{tabular}{|c|c|c|} \hline
+\textbf{Candidate} & \textbf{Support} & \textbf{Frequent?} \\
+\hline
+M & 3 & Y\\
+\hline
+N & 3 & Y\\
+\hline
+O & 3 & Y\\
+\hline
+R & 1 & N\\
+\hline
+\end{tabular}
+\\
+\textbf{Level 3:}\\
+\begin{tabular}{|c|c|c|} \hline
+\textbf{Candidate} & \textbf{Support} & \textbf{Frequent?} \\
+\hline
+MON & 3 & Y\\
+\hline
+MOO & 3 & Y\\
+\hline
+OOO & 0 & N\\
+\hline
+OON & 2 & Y\\
+\hline
+\end{tabular} 
+Voor het genereren van candidate sets: Pak een frequent set, plak een level-1 candidate eraan vast, kijk of daar een infrequent set in zit en zonee schrijf hem op om in het volgende level te checken.
+\textbf{Apriori Algorithm}:
+\begin{algorithmic}
+\State $F_1$ = the set of frequent 1-itemsets
+\State $k = 2$
+\While{$F_{k-1} \neq \emptyset$}
+  \State Generate candidate sets $C_k$ (set of candidate k-itemsets)\footnote{A-close: a superset is also ignored if its subset has the same support}
+  \For{all transactions $t$ in the database $D$}
+    \State Increment count of all $a \in C_k$ if $t$ supports $a$
+  \EndFor
+  \State $F_k = \{a \in C_k \footnote{ such that its frequency exceeds the threshold}\}$
+  \State $k = k + 1$
+\EndWhile
+\State \textbf{Result} = Set of all frequent itemsets is the union of all $F_k$'s
+\end{algorithmic}
+\textbf{Differences between GSP and Apriori}
+\begin{itemize}
+  \item GSP works with sequences (ordered), Apriori works with itemsets (unordered)
+  \item GSP preserves temporal/spatial order, Apriori ignores order
+\end{itemize}
+The \textbf{Anti-Monotonicity property} states that if an itemset is infrequent, then all of its supersets must also be infrequent.
+This property is fundemantal to apriori, because without it you cannot prune potential subsets without first looking at them.
+
+\subsection{Induced vs Embedded Subtrees}
+\textbf{Induced subtree}: Preserves parent-child relationships from the original tree. If a node is included, all edges between included nodes must be preserved.
+
+% Original tree
+\[\begin{tikzcd}[cramped,sep=small]
+  & A \arrow[dl] \arrow[dr] & \\
+  B \arrow[d] && C \arrow[d] \\
+  D && E
+\end{tikzcd}\]
+
+\textbf{Induced subtree example} (nodes A, B, D):
+\[\begin{tikzcd}[cramped,sep=small]
+  & A \arrow[dl] & \\
+  B \arrow[d] && \\
+  D &&
+\end{tikzcd}\]
+
+\textbf{Embedded subtree}: Allows ancestor-descendant relationships, not just direct parent-child. Can "skip" intermediate nodes while preserving the tree structure.
+
+\textbf{Embedded subtree example} (nodes A, B, E with A→B→E):
+\[\begin{tikzcd}[cramped,sep=small]
+  & A \arrow[dl] & \\
+  B \arrow[d] && \\
+  E &&
+\end{tikzcd}\]
+
+\section{Undirected Graphical Models}
+\begin{equation}
+   \tag{Maximum Likelihood Estimation}
+   p(j) = \frac{n(j)}{n}
+\end{equation}
+  
+  
+\textbf{Maximum Likelihood estimation steps:}
+\begin{enumerate}
+  \item 
+
+% https://q.uiver.app/#q=WzAsNCxbMCwwLCJBIl0sWzIsMCwiQiJdLFswLDIsIkQiXSxbMiwyLCJDIl0sWzAsMSwiIiwwLHsic3R5bGUiOnsiaGVhZCI6eyJuYW1lIjoibm9uZSJ9fX1dLFswLDIsIiIsMix7InN0eWxlIjp7ImhlYWQiOnsibmFtZSI6Im5vbmUifX19XSxbMiwxLCIiLDIseyJzdHlsZSI6eyJoZWFkIjp7Im5hbWUiOiJub25lIn19fV0sWzIsMywiIiwwLHsic3R5bGUiOnsiaGVhZCI6eyJuYW1lIjoibm9uZSJ9fX1dXQ==
+\[\begin{tikzcd}[cramped,sep=small]
+	A && B \\
+	\\
+	D && C
+	\arrow[no head, from=1-1, to=1-3]
+	\arrow[no head, from=1-1, to=3-1]
+	\arrow[no head, from=3-1, to=1-3]
+	\arrow[no head, from=3-1, to=3-3]
+\end{tikzcd}\]
+\item Find cliques in graph: ($ABD$ and $CD$)
+\item Find RIP ordering: \\
+\begin{tabular}{|c|c|}
+\hline
+C &  \\
+\hline
+ABC & $\emptyset$ \\
+\hline
+CD & D \\
+\hline
+\end{tabular}
+\item Fill in formula:
+\begin{equation}
+  \tag{Sample MLE}
+  \frac{n(ABC) \times n(CD) \text{(\# Cliques)}}{n(D) \text{(\# Separator Sets)}}
+\end{equation}
+\end{enumerate}
+\textbf{RIP Ordering Check:}
+
+\begin{tabular}{c|c}
+Clique $C$ & Separator $S$ \\
+\hline
+$C_1 = AC$ & $\emptyset$ \\
+$C_2 = BC$ & $C$ \\
+$C_3 = CDE$ & $C$ \\
+$C_4 = DEF$ & $DE$
+\end{tabular}
+
+- Each separator $S_i$ is a subset of some preceding clique.  
+- Hence, this ordering satisfies the \textbf{Running Intersection Property (RIP)}.  
+
+\begin{equation}
+   \tag{Joint probability distribution}
+   P(X_1,...,X_k) = \prod_{i=1}^k (P(X_i | X_{pa(i))})
+\end{equation}
+
+\subsection{Moralization}
+Given a DAG, we construct a Moral graph by marrying parents and deleting directions.
+% https://q.uiver.app/#q=WzAsMTIsWzAsMSwiWF8xIl0sWzEsMSwiWF8yIl0sWzEsMiwiWF80Il0sWzIsMiwiWF8zIl0sWzIsMywiWF81Il0sWzMsMSwiWF8xIl0sWzQsMSwiWF8yIl0sWzQsMiwiWF80Il0sWzUsMiwiWF8zIl0sWzUsMywiWF81Il0sWzAsMCwiXFxidWxsZXQiXSxbNSwwLCJcXGJ1bGxldCJdLFswLDJdLFsxLDJdLFsyLDRdLFszLDRdLFs1LDYsIiIsMix7InN0eWxlIjp7ImhlYWQiOnsibmFtZSI6Im5vbmUifX19XSxbNSw3LCIiLDIseyJzdHlsZSI6eyJoZWFkIjp7Im5hbWUiOiJub25lIn19fV0sWzcsNiwiIiwyLHsic3R5bGUiOnsiaGVhZCI6eyJuYW1lIjoibm9uZSJ9fX1dLFs3LDksIiIsMCx7InN0eWxlIjp7ImhlYWQiOnsibmFtZSI6Im5vbmUifX19XSxbOSw4LCIiLDAseyJzdHlsZSI6eyJoZWFkIjp7Im5hbWUiOiJub25lIn19fV0sWzgsNywiIiwwLHsic3R5bGUiOnsiaGVhZCI6eyJuYW1lIjoibm9uZSJ9fX1dLFsxMCwxMSwiXFx0ZXh0e01vcmFsaXphdGlvbiwgTWFycnlpbmcgcGFyZW50c30iXV0=
+\[\begin{tikzcd}[cramped,sep=small]
+	\bullet &&&&& \bullet \\
+	{X_1} & {X_2} && {X_1} & {X_2} \\
+	& {X_4} & {X_3} && {X_4} & {X_3} \\
+	&& {X_5} &&& {X_5}
+	\arrow["{\text{Moralization, Marrying parents}}", from=1-1, to=1-6]
+	\arrow[from=2-1, to=3-2]
+	\arrow[from=2-2, to=3-2]
+	\arrow[no head, from=2-4, to=2-5]
+	\arrow[no head, from=2-4, to=3-5]
+	\arrow[from=3-2, to=4-3]
+	\arrow[from=3-3, to=4-3]
+	\arrow[no head, from=3-5, to=2-5]
+	\arrow[no head, from=3-5, to=4-6]
+	\arrow[no head, from=3-6, to=3-5]
+	\arrow[no head, from=4-6, to=3-6]
+\end{tikzcd}\]
+\textbf{Note} that when no marrying of parents is required, then indepence properties of directed graphs are identical to the undirected version!
+\subsection{checking independence}
+\begin{enumerate}
+  \item look at nodes present in indepence question (e.g. $6 \vdash 7$)
+  \item Take independence graph of only those nodes + parents, moralize
+  \item Look if the indepence holds by checking routes
+\end{enumerate}
+\subsection{u-terms}
+For counting u-terms, look at cliques and grab all possible subsets
+
+\section{Bayesian Networks}
+Suppose that prior knowledge tells us the variables can be labelled $X_1 , X_2 , ..., X_k$ such that $X_i$ is prior to $X_{i+1}$.
+We can use the product rule to factorize the joint distribution as:
+\begin{equation}
+  P(X) = \prod_{i=1}^{\text{am. nodes}} P(X_i | X_{pa(i)})
+\end{equation}
+Note that: This is an identiy of probability theory, and the joint probability of any initial segmet is given by the corresponding initial segment of the factorization.
+\subsection{Constructing a DAG from independencies}
+\begin{enumerate}
+  \item Starting from the complete graph (joint distribution), an arrow is removed if:
+  \begin{equation}
+    j \ind i \text{ | prior variables}
+  \end{equation}
+  \item For each arrow you remove, check related factorization criteria, and remove them too.
+  e.g.
+  \begin{equation}
+    P(X) = P(X_1)P(X_2)P(X_3 | X_1 , X_2) ...
+  \end{equation}
+  if $X_1 \ind X_3 | X_2$ then $P(X_3|X_1,X_2) = P(X_3 | X_2)$ so that edge is removed
+\end{enumerate}
+\subsection{Maximum Likelihood Estimation of BN}
+Take derivative with respect to $p(1)$, equate to zero, solve for $p(1)$.
+\begin{equation}
+  \frac{d \mathcal{L}}{dp(1)} = \frac{n(1)}{p{1}} - \frac{n-n(1)}{1-p(1)} = 0
+\end{equation}
+Solving for $p(1)$ we get:
+\begin{equation}
+  p(1) = \frac{n(1)}{n}
+\end{equation}
+\subsection{Sample log-likelihood question}
+What is the contribution of the node $X$ to the log-likelihood score? It does not have any parents,
+ in a two-class case, so we only consider marginal probabilities: 
+ \begin{equation}
+      \tag{Sample log-likelihood contribution}
+      n(X=0) \times log(\frac{n(X=0)}{n}) + \text{same for X=1}
+ \end{equation}
+ \subsection{Sample log-likelihood question 2}
+
+\begin{tabular}{|c|c|c|c|}
+\hline
+& A=0 & A=1 & Total \\
+\hline
+D=0 & 40 & 20 & 60 \\
+\hline
+D=1 & 10 & 30 & 40 \\
+\hline
+Total & 50 & 50 & 100 \\
+\hline
+\end{tabular}\\
+Initial contribution of $D$: $50 \times ln(\frac{50}{100}) + 50 \times ln(\frac{50}{100})$.\\
+Contribution with $A \rightarrow D$: $40 ln(\frac{40}{60}) + 20 ln(\frac{20}{60}) + 10 ln(\frac{10}{40}) + 30 ln(\frac{30}{40})$. \\
+Change with $A \rightarrow D$ is the difference between the initial contribution and contribution with $A \rightarrow D$
+
+% \subsection{ML Estimation of BN}
+% \begin{equation}
+%   \tag{ML estimation of BN}
+%   \mathcal{L} = \sum_{i=1}^{k} \sum_{x_i , x_{pa(i)}} log (p(x_i | x_{pa(i)}))
+% \end{equation}
+% \begin{equation}
+%   \tag{ML estimation of $p(x_i | x_{pa(i)})$}
+%   \hat{p} (x_i | x_{pa(i)}) = \frac{n(x_i , x_{pa(i)})}{n(x_{pa(i)})}
+% \end{equation}
+% where $x(x_i , x_{pa(i)})$ is the number of records in the data with $X_i = x_i$ and $X_{pa(i)} = x_{pa(i)}$
+% and $n(x_{pa(i)})$ is the number of records in the data with $X_{pa(i)} = x_{pa(i)}$.\\
+%  In case $X_i$ has no parents, this simplifies to:
+% \begin{equation}
+%   \tag{Estimation if no parents}
+%   \hat{p} (x_i) = \frac{n(x_i)}{n}
+% \end{equation}
+
+\subsection{Scoring functions}
+\begin{equation}
+  \tag{Log-likelihood score}
+  \mathcal{L} = \sum_{i=1}^{k} \sum_{x_i , x_{pa(i)}} log \frac{n(x_i , x_{pa(i)})}{n (x_{pa(i)})}
+\end{equation}
+We sum over all variables, and foreach variable we sum over each value and its parent.
+ Then take sum and log, and within the log divide by cases where parent has the same value.
+\begin{equation}
+  \tag{AIC}
+  AIC(M) = \mathcal{L}^M - dim(M)
+\end{equation}
+\begin{equation}
+  \tag{BIC}
+  BIC(M) = \mathcal{L}^M - \frac{log(n)}{2} \times dim(M)
+\end{equation}
+where $\mathcal{L}^M$ is the log-likelihood score of model $M$, and $dim(M)$ is the number of u-terms of M. \\
+You will calculate this score for every node, and end up with a large summation of the scores of different nodes.
+Note that, if you want to calculate the change a new edge of nodes gives, this score is decomposable! You only have to recalculate the
+part of the summation that is relevant.
+\section{Multinomial Naive Bayes for Text Classification}
+You will always need the size of the vocabulary (numbered list of different words), and the amount of words in each class (\textbf{NOT DIFFERENT WORDS}, just how many words). Then, to calculate some probability that $(word | 1)$:
+\begin{equation}
+  \hat{P}(word|1) = \frac{\text{(\#word | 1) + 1 \text{(smoothing)}}}{n(1)+n(Vocab)}
+\end{equation}
+For an example where you would need to calculate $P(1 | word1, word2)$:
+\begin{equation}
+  \tag{EqPos}
+  P(1) + P(word1 | 1) \times P(word2 | 1)
+\end{equation}
+Do the same for class $0$ or $Negative$, and
+\begin{equation}
+  P(1 | word1, word2) = eqNeg + eqPos
+\end{equation}
+And don't forget Bayes theorem:
+\begin{equation}
+  \tag{Bayes Theorem}
+  P(A|B) = \frac{P(B|A) \times P(A)}{P(B)}
+\end{equation}
+
+\textbf{Word probabilities}
+\begin{equation}
+  c_{NB} = max_{c \in C} log(P(c) + \sum_{k=1}^n log(P (w_k | c)))
+\end{equation}
+With some text, like "catch,as,catch,can":
+\begin{equation}
+  c_{NB} = max_{c \in 1,0} log(P(c) + log(P(catch | c))) + ...
+\end{equation}
+\begin{equation}
+  \tag{Naive Bayes class priors}
+  \hat{P}(c) = \frac{N_c}{N_{doc}}
+\end{equation}
+For example:
+% \begin{equation}
+%   \hat{P}(word | 0) = \frac{(\# n | word,0) + 1}{(\# prior (0)) + (\# in doc)}
+% \end{equation}
+  
+
+\begin{equation}
+  \tag{Word probabilities within class}
+  \hat{P}(w_i | c) = \frac{count(w_i , c)}{\sum_{w_j \in V} count(w_j ,c)} \quad \forall (w_i \in V)
+\end{equation}
+\begin{equation}
+  \tag{Laplace smoothed word probabilities}
+  \hat{P}(w_i | c) = \frac{count(w_i , c) + 1}{\sum_{w_j \in V} count(w_j ,c) + |V|}
+\end{equation}
+
+
+\textbf{Laplace smoothing} prevents zero probabilities when a word doesn't appear in the training data for a particular class. Without smoothing, unseen words would make the entire probability zero.
+\begin{equation}
+  \tag{Word probabilities within class}
+  \hat{P}(w_i | c) = \frac{count(w_i , c)}{\sum_{w_j \in V} count(w_j ,c)} \quad \forall (w_i \in V)
+\end{equation}
+In other words: if we draw a word at random from a document of class $c$, the probability that we draw $w_i$ is $\hat{P}(w_i | c)$. \\
+Note that Naive Bayes makes two assumptions:
+\begin{enumerate}
+  \item Word occurences are independent within each clas
+  \item There is positional indepence, since you are dealing with bags of words
+\end{enumerate}
+Also note that Naive bayes handles double counting of evidence poorly. \\ 
+\textbf{Options for feature reduction}, since not every word is a good predictor:
+\begin{enumerate}
+  \item Frequency - exclude sparse terms
+  \item Mutual information- select the terms that have the highest mutual information
+  \item Chi-square test of between term and class label
+\end{enumerate}
+
+\begin{equation}
+  \tag{Chi-square test}
+  \chi^2(w,c) = \sum_{w_i \in \{w, \neg w\}} \sum_{c_j \in \{c, \neg c\}} \frac{(O_{ij} - E_{ij})^2}{E_{ij}}
+\end{equation}
+where $O_{ij}$ is the observed frequency and $E_{ij} = \frac{N_{i \cdot} \times N_{\cdot j}}{N}$ is the expected frequency.
+\begin{equation}
+  \tag{Entropy}
+  H(X) = -\sum_x (P(x) \times log_2 (P(x)))
+\end{equation}
+\begin{equation}
+  \tag{Conditional Entropy}
+  H(X | Y) = -\sum_x (P(x,y) \times log_2 (P(x | y)))
+\end{equation}
+\begin{equation}
+  \tag{Mutual information}
+  I(X; Y) = \sum_x \sum_y P(x,y) log_2 \frac{P(x,y)}{P(x) P(y)}
+\end{equation}
+Mutual information measures the reduction in uncertainty about X achieved by observing Y.
 \end{multicols*}
 \end{document}
